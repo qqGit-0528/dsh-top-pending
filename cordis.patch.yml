@@ -1,0 +1,21 @@
+# dsh-top-pending bundle layer: 安装本包时自动应用（package.json 声明 dsh.bundle.patch）。
+# 挂载插件行。
+#
+# 独立式交互（let_user_choose）的配置：
+#   timeoutMs      等待用户作答的上限（毫秒），默认 10 分钟，夹 5s–1h
+#   maxInlineBytes 单个内联 html/php 源码上限，默认 64 KiB
+#   phpBinary      '' = 不执行 PHP（只显示源码）；'auto' = 探测 PATH 上的 php；
+#                  其他值 = 直接当可执行文件路径
+#   replaceAskUserQuestion
+#                  true = 用内置名字 ask_user_question 注册工具（需先在 profile patch
+#                  里禁用内置那一行，否则撞名，会退回 let_user_choose）
+# 设置 → 待处理面板 → 高级设置 把 timeoutMs / maxInlineBytes / phpBinary
+# 写进 $DSH_HOME/dsh-top-pending-choice.json，优先级高于这里的值。
+- insert:
+    - id: dsh-top-pending
+      name: dsh-top-pending
+      config:
+        timeoutMs: 600000
+        maxInlineBytes: 65536
+        phpBinary: ""
+        replaceAskUserQuestion: false

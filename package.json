@@ -1,0 +1,37 @@
+{
+  "name": "dsh-top-pending",
+  "description": "顶部待处理面板：审批、计划确认和提问支持自适应窗口、顶部收起和可拖动浮条，支持浏览器与 Windows 通知。",
+  "version": "0.5.0",
+  "repository": { "type": "git", "url": "git+https://github.com/qqGit-0528/dsh-top-pending.git" },
+  "keywords": ["dsh", "deepseek-harness", "approval", "notifications"],
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-session"
+      ]
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT"
+}
