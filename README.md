@@ -38,13 +38,14 @@ node tools/patch-composer-free.mjs apply --root "DSH安装目录"
 ## 安装
 
 ```sh
-dsh plugin --profile web add dsh-top-pending@0.5.0
+dsh plugin --profile web add dsh-top-pending@0.5.1
 # 重启 dsh web
 ```
 
 ## 功能
 
 - **审批**：显示工具名 / 命令 / 目标文件 / 智能体说明；[拒绝] [授权一次]。
+- **门禁联动**：搭配 `dsh-sandbox-gate` 0.10.0，分行显示预审触发原因与模型判断理由或故障原因。设置提示保留在完整说明里。
 - **原生提问**：使用独立式交互窗口，保留原生答复与记录。没有预览、备注和反问；只能隐藏的原生题提供最小化，不提供放弃作答。
 - **多题批次**：左右箭头翻页，「跳过本题」只标记当前题，末题仍需手动提交。
 - **自定义回复**：「其他」支持回车换行，文本写入官方

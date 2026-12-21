@@ -27,6 +27,19 @@ const {
 
 const b64 = (value) => Buffer.from(value, 'utf8').toString('base64')
 
+test('正常启动静默，通知未开启时不探测，故障仍告警，诊断模式显示路径', () => {
+  const output = []
+  const logger = { log: s => output.push(['log',s]), warn: s => output.push(['warn',s]) }
+  const ready = () => ({ available: true })
+  __test.reportToastStartup(false, false, logger, assert.fail)
+  __test.reportToastStartup(true, false, logger, ready)
+  assert.deepEqual(output, [])
+  __test.reportToastStartup(true, false, logger, () => ({ available: false, reason: 'offline' }))
+  assert.deepEqual(output.pop(), ['warn','[dsh-top-pending] windows toast unavailable：offline'])
+  __test.reportToastStartup(true, true, logger, ready)
+  assert.match(output.pop()[1], /ready config=.+/)
+})
+
 test('sanitizeConfig：缺省值、布尔收敛、未知字段丢弃', () => {
   assert.deepEqual(sanitizeConfig(null), { mode: 'off', windows: false, events: { ...DEFAULT_EVENTS } })
   assert.deepEqual(sanitizeConfig({ windows: true }), { mode: 'windows', windows: true, events: { ...DEFAULT_EVENTS } })
