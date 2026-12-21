@@ -113,6 +113,17 @@ function powershellCommand() {
   return ''
 }
 
+function reportToastStartup(enabled, verbose, logger = console, probe = toastAvailability) {
+  if (!enabled && !verbose) return
+  const availability = probe()
+  const suffix = verbose ? ' config=' + CONFIG_PATH : ''
+  if (!availability.available) {
+    logger.warn('[dsh-top-pending] windows toast unavailable：' + availability.reason + suffix)
+  } else if (verbose) {
+    logger.log('[dsh-top-pending] windows toast ready' + suffix)
+  }
+}
+
 function toastAvailability() {
   const command = powershellCommand()
   if (command === '') {
@@ -585,17 +596,13 @@ export function apply(ctx, choiceConfig) {
       path: API + '/debug',
       handler: (req, res) => handleDebug(req, res),
     }), 'top-pending debug route')
-    const availability = toastAvailability()
-    console.log(
-      '[dsh-top-pending] windows toast ' + (availability.available ? 'ready' : 'unavailable')
-        + (availability.available ? '' : '：' + availability.reason)
-        + ' config=' + CONFIG_PATH,
-    )
+    reportToastStartup(config.windows, process.env.DSH_PLUGIN_STARTUP_LOG === '1')
   })
 }
 
 /** 测试用导出（纯函数，不依赖宿主上下文）。 */
 export const __test = {
+  reportToastStartup,
   APP_ID,
   DEFAULT_EVENTS,
   sanitizeConfig,

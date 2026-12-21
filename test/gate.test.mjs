@@ -10,6 +10,36 @@ const fresh = () => ({ kind: 'approval', key: 'approval:1', sessionId: 's', call
 const yes = () => true
 const ok = () => Response.json({ ok: true })
 
+test('标题仅提取门禁状态，理由、换行和设置路径留在正文，普通审批原样显示', () => {
+  const body = '缺少信息：需要确认\n如常用可信脚本，可在「设置 → 沙箱门禁」调整。'
+  const status = '沙箱门禁 · 等你确认 · 严格模式额外预审 · 写入范围未确定 · 预审未通过'
+  const full = `${status}：${body}`
+  assert.deepEqual(api.gateExplanation(fresh(), full), { status, body })
+  const html = api.approvalReason(fresh(), api.gateExplanation(fresh(), full).body)
+  assert.ok(!html.includes(status))
+  assert.ok(html.includes(`<pre class="tp-pre">${body}</pre>`))
+  assert.equal(api.readerText('reason', body), body)
+  assert.deepEqual(api.gateExplanation({ ...fresh(), reason: 'other' }, full), { status: '', body: full })
+  for (const label of ['沙箱门禁 · 等你确认 · 受管写入 · 预审故障', 'Sandbox gate · Awaiting your decision · Write scope uncertain · not cleared by review']) {
+    assert.deepEqual(api.gateExplanation(fresh(), label + (label.startsWith('Sandbox') ? ': ' : '：') + body), { status: label, body })
+  }
+  assert.deepEqual(api.gateExplanation(fresh(), body), { status: '', body })
+})
+
+test('触发原因、模型理由或故障分行，设置提示只在完整说明显示', () => {
+  for (const [trigger, label] of [['预审触发原因：', '模型判断理由：'], ['预审触发原因：', '故障原因：'], ['Review trigger: ', 'Reviewer rationale: '], ['Review trigger: ', 'Review error: ']]) {
+    const body = `${trigger}scope\n${label}<git>: commit\nSettings → 标准`
+    const html = api.approvalReason(fresh(), body)
+    const [preview, full] = html.split('<details')
+    assert.equal(preview.match(/class="tp-row"/g).length, 2)
+    assert.ok(preview.includes(trigger) && preview.includes(label) && preview.includes('&lt;git&gt;: commit'))
+    assert.ok(!preview.includes('Settings') && full.includes('Settings'))
+    assert.ok(!html.includes('<git>'))
+    const multi = api.approvalReason(fresh(), body.replace('commit\n', 'commit\nmore\n'))
+    assert.ok(multi.split('<details')[0].includes('commit…') && multi.includes('more'))
+  }
+})
+
 test('普通审批、提问和缺失 callId 均不匹配门禁', () => {
   for (const change of [{ kind: 'question' }, { reason: 'ordinary' }, { callId: '' }, { reason: null }]) {
     assert.equal(api.isGate({ ...fresh(), ...change }), false)
